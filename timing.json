@@ -1,0 +1,12 @@
+{
+  "platform": "linux",
+  "node": "v24.22.3",
+  "elapsedMs": 45.139347,
+  "peakMiB": 40.80859375,
+  "status": "limited",
+  "cost": 45,
+  "nodes": 1000,
+  "badInputs": 29,
+  "badMasks": 7,
+  "badReports": 9
+}

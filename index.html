@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Marginveil · Table review</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34">
+            <rect width="34" height="34" rx="8" fill="#a6edd9" />
+            <path fill="#241e3f" d="M6 6h10v10H6zm12 12h10v10H18z" />
+            <path fill="none" stroke="#241e3f" stroke-width="2" d="M19 11h9M6 23h9" /></svg
+          >Marginveil
+        </div>
+        <div class="bar">
+          <a href="#edit" data-z="编辑数据">Edit data</a><button id="lang">简体中文</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro bar">
+        <div>
+          <h1 data-z="合计会泄露什么？">What do the totals reveal?</h1>
+          <p data-z="在保留行列合计的前提下，找出还需遮盖哪些格子。">
+            Find which extra cells to hide while keeping every row and column total.
+          </p>
+        </div>
+        <label
+          ><span data-z="示例表">Example table</span>
+          <select id="example">
+            <option value="library" data-z="图书馆 · 模拟">Library visits · synthetic</option>
+            <option value="bridge" data-z="两组之间的桥 · 模拟">Bridge trap · synthetic</option>
+            <option value="quakes" data-z="全球地震 · USGS">World earthquakes · USGS</option>
+            <option value="blocked" data-z="约束冲突 · 模拟">Conflicting rules · synthetic</option>
+            <option value="custom" disabled data-z="自定义">Custom</option>
+          </select></label
+        >
+      </div>
+      <div class="bar toolbar">
+        <div id="status" role="status"></div>
+        <div class="bar">
+          <button id="report" disabled data-z="内部报告 ↓">Private report ↓</button
+          ><button id="draft" disabled class="solid" data-z="遮盖草稿 ↓">Masked draft ↓</button>
+        </div>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <div id="result" hidden>
+        <div id="metrics"></div>
+        <div class="grid">
+          <section>
+            <div class="bar">
+              <h2 data-z="内部工作表">Internal worksheet</h2>
+              <div class="bar">
+                <button id="rules" data-z="编辑格子">Edit cell</button> <button id="toggle"></button>
+              </div>
+            </div>
+            <p id="context"></p>
+            <div id="sheet" class="scroll" tabindex="0" role="region" aria-label="Table"></div>
+            <div class="legend">
+              <span data-z="◆ 目标">◆ Target</span><span data-z="● 额外遮盖">● Extra</span
+              ><span data-z="▣ 强制保留">▣ Locked</span>
+            </div>
+            <p id="hint"></p>
+          </section>
+          <section>
+            <h2 data-z="目标格的可能取值">Possible target values</h2>
+            <p data-z="比较仅遮盖目标格与进一步遮盖后的整数范围。">
+              Compare the integer ranges before and after extra masking.
+            </p>
+            <div id="ranges"></div>
+            <p id="reason"></p>
+          </section>
+        </div>
+        <section id="explain">
+          <h2 data-z="为什么还要遮盖这些格？">Why hide these cells?</h2>
+          <p
+            data-z="逐格恢复公开，其他遮盖不变。箭头后是会失效的目标和缩小后的范围。点击工作表格子可重新优化。"
+          >
+            Restore one cell at a time, keeping the rest of the mask fixed. Each line shows which targets
+            would fail and their new ranges. Lock a cell in the worksheet to search for a replacement.
+          </p>
+          <div id="impact"></div>
+        </section>
+        <section id="proof">
+          <div class="bar section-title">
+            <h2 data-z="核对两端的完整表">Check both endpoints</h2>
+            <div class="bar picker">
+              <label
+                ><span data-z="目标格">Target</span>
+                <select id="target"></select
+              ></label>
+              <button id="low"></button><button id="high"></button>
+            </div>
+          </div>
+          <div class="grid proof">
+            <div
+              id="witness"
+              class="scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Alternate table"
+            ></div>
+            <div>
+              <h3 id="headline"></h3>
+              <p id="note"></p>
+              <p
+                data-z="带正负号的数字表示相对原表的变化。每张表只证明所选格的一个端点。不同格不一定能同时达到这些端点。"
+              >
+                Signed changes are relative to the original. Each table demonstrates one endpoint for one
+                target. Different cells may be unable to reach their endpoints together.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <aside
+        data-z="仅供内部审核。报告含完整原表。草稿仍须人工检查，其他发布表、外部知识和遮盖规则本身都可能泄露信息。本工具不认证匿名性。"
+      >
+        Internal review only. The report includes the original counts. Review the draft before release.
+        Other tables, outside knowledge and the choice of mask can reveal more. This tool cannot certify
+        anonymity.
+      </aside>
+      <section id="edit">
+        <div class="bar">
+          <h2 data-z="编辑表格与规则">Edit table and rules</h2>
+          <button id="reset" data-z="重置">Reset</button>
+        </div>
+        <div class="grid">
+          <div>
+            <label for="input" data-z="本地 JSON · 请勿输入个人信息"
+              >Local JSON · omit personal information</label
+            >
+            <textarea
+              id="input"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              rows="13"
+            ></textarea>
+            <button class="solid" id="solve" data-z="重新计算">Recalculate</button>
+          </div>
+          <div class="help">
+            <p data-z="counts 是 2 至 10 行、2 至 10 列的非负整数表。每格至多 1,000,000。">
+              counts is a rectangular array with 2–10 rows and 2–10 columns. Use integer counts between 0
+              and 1,000,000.
+            </p>
+            <p
+              data-z="targets 为 1 至 10 个 [行,列,最低,最高]。索引从 0 开始。要求可能范围至少包含这两个不同的端点，原值须位于两者之间，可等于端点。"
+            >
+              targets contains 1–10 entries [row,column,low,high]. Index from zero. The requested
+              interval must include the true count and have distinct endpoints. Both must remain
+              possible.
+            </p>
+            <p
+              data-z="可选项：locked 中的 [行,列] 必须公开。bounds 中的 [行,列,下限,上限] 是外界已知约束。costs 为同形正整数矩阵，每格最高 1,000,000，默认 1。只计算额外遮盖的代价。"
+            >
+              Optional locked pairs [row,column] must stay visible. bounds entries [row,column,min,max]
+              represent outside knowledge. costs is a matching positive integer matrix up to 1,000,000,
+              default 1. Only extra cells incur loss.
+            </p>
+            <p data-z="数据仅在浏览器内处理。请自行定义目标格，系统不会自动识别敏感信息。">
+              Data stays in this browser. Choose the targets yourself. Sensitivity is not detected
+              automatically.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap bar">
+      <span data-z="固定合计 · 单张二维表">Fixed margins · One two-way table</span
+      ><span><a href="./NOTICE.md" data-z="来源">Sources</a> · <a href="./LICENSE">MIT</a></span>
+    </footer>
+    <dialog aria-labelledby="ruleTitle" id="ruleDialog">
+      <form id="form">
+        <div class="bar">
+          <h2 id="ruleTitle" data-z="单元格规则">Cell rules</h2>
+          <button id="cancel" type="button" data-z="取消">Cancel</button>
+        </div>
+        <p
+          data-z="整行与整列合计会随计数改变。公开上下限是外界已知的约束，目标范围是你期望仍有可能的取值。"
+        >
+          Totals follow the count. Public bounds describe outside knowledge. The requested range
+          describes what should remain possible.
+        </p>
+        <div class="pair">
+          <label
+            ><span data-z="格子">Cell</span
+            ><select id="cell"></select
+          ></label>
+          <label
+            ><span data-z="原始计数">Count</span
+            ><input id="value" type="number" min="0" max="1000000" required
+          /></label>
+          <label
+            ><span data-z="发布规则">Role</span
+            ><select id="role">
+              <option value="option" data-z="可选遮盖">Optional</option>
+              <option value="target" data-z="目标格">Target</option>
+              <option value="locked" data-z="强制公开">Locked</option>
+            </select></label
+          >
+          <label
+            ><span data-z="额外遮盖代价">Extra loss</span
+            ><input id="weight" type="number" min="1" max="1000000" required
+          /></label>
+          <label
+            ><span data-z="公开下限">Public min</span
+            ><input id="minimum" type="number" min="0" max="1000000" required
+          /></label>
+          <label
+            ><span data-z="公开上限">Public max</span
+            ><input id="maximum" type="number" min="0" max="1000000" required
+          /></label>
+          <label
+            ><span data-z="目标下限">Requested low</span
+            ><input id="lo" type="number" min="0" max="1000000" required
+          /></label>
+          <label
+            ><span data-z="目标上限">Requested high</span
+            ><input id="hi" type="number" min="0" max="1000000" required
+          /></label>
+        </div>
+        <p role="alert" id="ruleError"></p>
+        <button class="solid" id="apply" data-z="应用并重算">Apply and recalculate</button>
+      </form>
+    </dialog>
+  </body>
+</html>

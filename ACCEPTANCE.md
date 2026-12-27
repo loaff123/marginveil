@@ -1,0 +1,5 @@
+# Acceptance gates
+- Require nonnegative integer counts for one two-way table. Test known cell intervals, locked cells and asymmetric target endpoints. Compute exact individual ranges with full alternate tables. No export of a proposed mask if infeasible. No privacy certification.
+- Compare against complete enumeration on at least 200 small cases including zeros, locks and impossibility. Match cost and feasibility exactly. Validate returned witnesses, reject damaged reports. Keep the cases reproducible.
+- Compare fixed-order reverse deletion with the exact search under identical loss and information assumptions on at least 100 instances. Include a real public aggregate and an adversarial example. Retain ties and budget failures. A search cutoff must never certify an unproved optimum.
+- Exercise 10 × 10 on a normal Linux CPU within 5 s and 384 MiB at a 1000-node limit. Verify CLI, lockfile, clean reproduction, privacy of the draft output, and bilingual interactive previews and downloads at both desktop and mobile widths. Check a real project subpath and record delivery separately.
