@@ -1,5 +1,7 @@
 # Marginveil
 
+[Try Marginveil · 在线体验](https://loaff123.github.io/marginveil/)
+
 Every row and column in the Bridge example hides at least two counts. Yet C2 has to be 2. One more hidden cell lets C2 take any integer from 0 through 9 while all totals stay fixed.
 
 Marginveil is a local review tool for a small community survey or service-count table. Choose which cells need protection, the range each should retain and the cost of hiding other counts. Inspect the resulting mask, replay alternate tables at both endpoints, then see which requirements fail if a count is put back.
